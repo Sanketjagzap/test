@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import api from '../utils/api'
+import api from '../../utils/api'
 import toast from 'react-hot-toast'
-import Modal from '../components/Modal'
+import Modal from '../../components/Modal'
 import { 
   HiOutlinePlus, HiOutlineSearch, HiOutlinePencil, HiOutlineTrash,
   HiOutlineEye, HiOutlineFilter, HiOutlineDownload, HiOutlineUserCircle
@@ -12,7 +12,7 @@ const initialFormData = {
   gender: 'male', department: '', designation: '', joiningDate: '',
   employmentType: 'full-time', status: 'active', basicSalary: '', hra: '', allowances: '',
   pan: '', aadhaar: '', bankDetails: { accountNumber: '', ifscCode: '', bankName: '' },
-  password: '', confirmPassword: '', newPassword: ''
+  password: '', confirmPassword: '', newPassword: '', role: 'employee'
 }
 
 export default function Employees() {
@@ -103,6 +103,7 @@ export default function Employees() {
       dateOfBirth: employee.dateOfBirth?.split('T')[0] || '',
       joiningDate: employee.joiningDate?.split('T')[0] || '',
       status: employee.status || 'active',
+      role: employee.userRole || 'employee',
       newPassword: ''
     })
     setIsEditing(true)
@@ -194,6 +195,7 @@ export default function Employees() {
                   <th>Employee</th>
                   <th>Department</th>
                   <th>Designation</th>
+                  <th>Role</th>
                   <th>Contact</th>
                   <th>Joining Date</th>
                   <th>Status</th>
@@ -216,6 +218,16 @@ export default function Employees() {
                     </td>
                     <td>{emp.department?.name || '-'}</td>
                     <td>{emp.designation}</td>
+                    <td>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
+                        emp.userRole === 'admin' ? 'bg-purple-100 text-purple-700' :
+                        emp.userRole === 'hr' ? 'bg-blue-100 text-blue-700' :
+                        emp.userRole === 'manager' ? 'bg-indigo-100 text-indigo-700' :
+                        'bg-gray-100 text-gray-700'
+                      }`}>
+                        {emp.userRole || 'employee'}
+                      </span>
+                    </td>
                     <td>
                       <p className="text-sm">{emp.email}</p>
                       <p className="text-xs text-gray-500">{emp.phone}</p>
@@ -252,7 +264,16 @@ export default function Employees() {
             <p className="text-sm text-blue-600 mb-4">
               {isEditing ? 'Leave empty to keep current password' : 'Set password for employee to login to the system'}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="input-label">System Role</label>
+                <select value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })} className="input bg-white">
+                  <option value="employee">Employee</option>
+                  <option value="manager">Manager</option>
+                  <option value="hr">HR</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
               {!isEditing ? (
                 <>
                   <div>
@@ -388,6 +409,12 @@ export default function Employees() {
                 <h3 className="text-xl font-bold text-gray-800">{selectedEmployee.firstName} {selectedEmployee.lastName}</h3>
                 <p className="text-gray-500">{selectedEmployee.employeeCode} • {selectedEmployee.designation}</p>
                 <span className={`badge ${getStatusBadge(selectedEmployee.status)} mt-2`}>{selectedEmployee.status}</span>
+                <span className={`inline-flex items-center ml-2 px-2.5 py-0.5 rounded-full text-xs font-medium capitalize mt-2 ${
+                  selectedEmployee.userRole === 'admin' ? 'bg-purple-100 text-purple-700' :
+                  selectedEmployee.userRole === 'hr' ? 'bg-blue-100 text-blue-700' :
+                  selectedEmployee.userRole === 'manager' ? 'bg-indigo-100 text-indigo-700' :
+                  'bg-gray-100 text-gray-700'
+                }`}>{selectedEmployee.userRole || 'employee'}</span>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-xl">

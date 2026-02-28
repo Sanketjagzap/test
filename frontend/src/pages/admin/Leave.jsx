@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import api from '../utils/api'
+import api from '../../utils/api'
 import toast from 'react-hot-toast'
-import Modal from '../components/Modal'
+import Modal from '../../components/Modal'
 import { 
   HiOutlinePlus, HiOutlineCheck, HiOutlineX, HiOutlineUserCircle,
   HiOutlineCalendar, HiOutlineFilter

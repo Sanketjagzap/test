@@ -2,16 +2,70 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
-import Employees from './pages/Employees'
-import Attendance from './pages/Attendance'
-import Leave from './pages/Leave'
-import Payroll from './pages/Payroll'
-import Reports from './pages/Reports'
-import Settings from './pages/Settings'
+// Admin pages
+import Dashboard from './pages/admin/Dashboard'
+import Employees from './pages/admin/Employees'
+import Attendance from './pages/admin/Attendance'
+import Leave from './pages/admin/Leave'
+import Payroll from './pages/admin/Payroll'
+import Reports from './pages/admin/Reports'
+import Settings from './pages/admin/Settings'
+// Employee pages
+import EmployeeDashboard from './pages/employee/EmployeeDashboard'
+import MyProfile from './pages/employee/MyProfile'
+import MyAttendance from './pages/employee/MyAttendance'
+import MyLeaves from './pages/employee/MyLeaves'
+import MyPayslips from './pages/employee/MyPayslips'
+// Manager pages
+import ManagerDashboard from './pages/manager/ManagerDashboard'
+import MyTeam from './pages/manager/MyTeam'
+import TeamAttendance from './pages/manager/TeamAttendance'
+import LeaveApprovals from './pages/manager/LeaveApprovals'
+// HR pages
+import HRDashboard from './pages/hr/HRDashboard'
+import HREmployees from './pages/hr/HREmployees'
+import HRAttendance from './pages/hr/HRAttendance'
+import HRLeaves from './pages/hr/HRLeaves'
+import HRPayroll from './pages/hr/HRPayroll'
+import HRDepartments from './pages/hr/HRDepartments'
+import HRReports from './pages/hr/HRReports'
 
-// Protected Route wrapper
-const ProtectedRoute = ({ children }) => {
+// Protected Route wrapper (admin/HR only)
+const ProtectedRoute = ({ children, adminOnly = false }) => {
+  const { user, loading } = useAuth()
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      </div>
+    )
+  }
+  
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  // If admin-only route and user is employee, redirect to employee dashboard
+  if (adminOnly && user.role === 'employee') {
+    return <Navigate to="/my-dashboard" replace />
+  }
+
+  // If admin-only route and user is manager, redirect to manager dashboard
+  if (adminOnly && user.role === 'manager') {
+    return <Navigate to="/manager/dashboard" replace />
+  }
+
+  // If admin-only route and user is HR, redirect to HR dashboard
+  if (adminOnly && user.role === 'hr') {
+    return <Navigate to="/hr/dashboard" replace />
+  }
+  
+  return <Layout>{children}</Layout>
+}
+
+// Employee Route wrapper
+const EmployeeRoute = ({ children }) => {
   const { user, loading } = useAuth()
   
   if (loading) {
@@ -29,53 +83,201 @@ const ProtectedRoute = ({ children }) => {
   return <Layout>{children}</Layout>
 }
 
+// HR Route wrapper
+const HRRoute = ({ children }) => {
+  const { user, loading } = useAuth()
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      </div>
+    )
+  }
+  
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  // Only HR and admin can access HR routes
+  if (user.role !== 'hr' && user.role !== 'admin') {
+    if (user.role === 'employee') return <Navigate to="/my-dashboard" replace />
+    if (user.role === 'manager') return <Navigate to="/manager/dashboard" replace />
+    return <Navigate to="/" replace />
+  }
+  
+  return <Layout>{children}</Layout>
+}
+
+// Manager Route wrapper
+const ManagerRoute = ({ children }) => {
+  const { user, loading } = useAuth()
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      </div>
+    )
+  }
+  
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  // Only manager and admin can access manager routes
+  if (user.role !== 'manager' && user.role !== 'admin') {
+    if (user.role === 'employee') return <Navigate to="/my-dashboard" replace />
+    return <Navigate to="/" replace />
+  }
+  
+  return <Layout>{children}</Layout>
+}
+
 function App() {
   const { user } = useAuth()
 
+  // Determine home page based on role
+  const getHomePage = () => {
+    if (!user) return <Navigate to="/login" replace />
+    if (user.role === 'employee') return <Navigate to="/my-dashboard" replace />
+    if (user.role === 'manager') return <Navigate to="/manager/dashboard" replace />
+    if (user.role === 'hr') return <Navigate to="/hr/dashboard" replace />
+    return <ProtectedRoute><Dashboard /></ProtectedRoute>
+  }
+
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
-      
-      <Route path="/" element={
-        <ProtectedRoute>
-          <Dashboard />
-        </ProtectedRoute>
+      <Route path="/login" element={
+        user 
+          ? (user.role === 'employee' 
+              ? <Navigate to="/my-dashboard" replace /> 
+              : user.role === 'manager' 
+                ? <Navigate to="/manager/dashboard" replace />
+                : user.role === 'hr'
+                  ? <Navigate to="/hr/dashboard" replace />
+                  : <Navigate to="/" replace />
+            ) 
+          : <Login />
       } />
       
+      {/* Home route - redirects based on role */}
+      <Route path="/" element={getHomePage()} />
+      
+      {/* Admin/HR routes */}
       <Route path="/employees" element={
-        <ProtectedRoute>
+        <ProtectedRoute adminOnly>
           <Employees />
         </ProtectedRoute>
       } />
       
       <Route path="/attendance" element={
-        <ProtectedRoute>
+        <ProtectedRoute adminOnly>
           <Attendance />
         </ProtectedRoute>
       } />
       
       <Route path="/leave" element={
-        <ProtectedRoute>
+        <ProtectedRoute adminOnly>
           <Leave />
         </ProtectedRoute>
       } />
       
       <Route path="/payroll" element={
-        <ProtectedRoute>
+        <ProtectedRoute adminOnly>
           <Payroll />
         </ProtectedRoute>
       } />
       
       <Route path="/reports" element={
-        <ProtectedRoute>
+        <ProtectedRoute adminOnly>
           <Reports />
         </ProtectedRoute>
       } />
       
       <Route path="/settings" element={
-        <ProtectedRoute>
+        <ProtectedRoute adminOnly>
           <Settings />
         </ProtectedRoute>
+      } />
+
+      {/* HR routes */}
+      <Route path="/hr/dashboard" element={
+        <HRRoute><HRDashboard /></HRRoute>
+      } />
+      <Route path="/hr/employees" element={
+        <HRRoute><HREmployees /></HRRoute>
+      } />
+      <Route path="/hr/attendance" element={
+        <HRRoute><HRAttendance /></HRRoute>
+      } />
+      <Route path="/hr/leaves" element={
+        <HRRoute><HRLeaves /></HRRoute>
+      } />
+      <Route path="/hr/payroll" element={
+        <HRRoute><HRPayroll /></HRRoute>
+      } />
+      <Route path="/hr/departments" element={
+        <HRRoute><HRDepartments /></HRRoute>
+      } />
+      <Route path="/hr/reports" element={
+        <HRRoute><HRReports /></HRRoute>
+      } />
+
+      {/* Manager routes */}
+      <Route path="/manager/dashboard" element={
+        <ManagerRoute>
+          <ManagerDashboard />
+        </ManagerRoute>
+      } />
+      
+      <Route path="/manager/my-team" element={
+        <ManagerRoute>
+          <MyTeam />
+        </ManagerRoute>
+      } />
+      
+      <Route path="/manager/team-attendance" element={
+        <ManagerRoute>
+          <TeamAttendance />
+        </ManagerRoute>
+      } />
+      
+      <Route path="/manager/leave-approvals" element={
+        <ManagerRoute>
+          <LeaveApprovals />
+        </ManagerRoute>
+      } />
+
+      {/* Employee self-service routes (shared by employee + manager) */}
+      <Route path="/my-dashboard" element={
+        <EmployeeRoute>
+          <EmployeeDashboard />
+        </EmployeeRoute>
+      } />
+
+      <Route path="/my-profile" element={
+        <EmployeeRoute>
+          <MyProfile />
+        </EmployeeRoute>
+      } />
+
+      <Route path="/my-attendance" element={
+        <EmployeeRoute>
+          <MyAttendance />
+        </EmployeeRoute>
+      } />
+
+      <Route path="/my-leaves" element={
+        <EmployeeRoute>
+          <MyLeaves />
+        </EmployeeRoute>
+      } />
+
+      <Route path="/my-payslips" element={
+        <EmployeeRoute>
+          <MyPayslips />
+        </EmployeeRoute>
       } />
       
       <Route path="*" element={<Navigate to="/" replace />} />

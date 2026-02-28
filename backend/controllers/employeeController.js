@@ -23,7 +23,20 @@ exports.getEmployees = async (req, res) => {
       .populate('reportingManager', 'firstName lastName')
       .limit(limit * 1).skip((page - 1) * limit).sort({ createdAt: -1 });
     const count = await Employee.countDocuments(query);
-    res.json({ employees, totalPages: Math.ceil(count / limit), currentPage: page, total: count });
+
+    // Attach linked user role to each employee
+    const employeeIds = employees.map(e => e._id);
+    const linkedUsers = await User.find({ employeeId: { $in: employeeIds } }).select('employeeId role');
+    const roleMap = {};
+    linkedUsers.forEach(u => { roleMap[u.employeeId.toString()] = u.role; });
+
+    const employeesWithRole = employees.map(emp => {
+      const empObj = emp.toObject();
+      empObj.userRole = roleMap[emp._id.toString()] || 'employee';
+      return empObj;
+    });
+
+    res.json({ employees: employeesWithRole, totalPages: Math.ceil(count / limit), currentPage: page, total: count });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -61,11 +74,12 @@ exports.createEmployee = async (req, res) => {
     
     // Create user account for login
     if (password) {
+      const userRole = req.body.role || 'employee';
       await User.create({
         name: `${employee.firstName} ${employee.lastName}`,
         email: employee.email,
         password: password,
-        role: 'employee',
+        role: userRole,
         employeeId: employee._id
       });
     }
@@ -104,10 +118,14 @@ exports.updateEmployee = async (req, res) => {
       }
     }
     
-    // Update user email/name if changed
+    // Update user email/name/role if changed
+    const userUpdate = { name: `${employee.firstName} ${employee.lastName}`, email: employee.email };
+    if (req.body.role) {
+      userUpdate.role = req.body.role;
+    }
     await User.findOneAndUpdate(
       { employeeId: employee._id },
-      { name: `${employee.firstName} ${employee.lastName}`, email: employee.email }
+      userUpdate
     );
     
     res.json(employee);

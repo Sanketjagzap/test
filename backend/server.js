@@ -14,9 +14,12 @@ const payrollRoutes = require('./routes/payrollRoutes');
 const reportsRoutes = require('./routes/reportsRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const employeeSelfRoutes = require('./routes/employeeSelfRoutes');
+const managerRoutes = require('./routes/managerRoutes');
+const hrRoutes = require('./routes/hrRoutes');
 
 // Load env vars
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 // Connect to database
 connectDB();
@@ -51,6 +54,9 @@ app.use('/api/payroll', payrollRoutes);
 app.use('/api/reports', reportsRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/employee-self', employeeSelfRoutes);
+app.use('/api/manager', managerRoutes);
+app.use('/api/hr', hrRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

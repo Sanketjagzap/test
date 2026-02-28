@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../utils/api'
@@ -7,10 +7,13 @@ import {
   HiOutlineCalendar, HiOutlineCurrencyRupee, HiOutlineChartBar,
   HiOutlineCog, HiOutlineLogout, HiOutlineMenu, HiOutlineX,
   HiOutlineBell, HiOutlineSearch, HiOutlineUserCircle, HiOutlineChevronDown,
-  HiOutlineMoon, HiOutlineSun, HiOutlineQuestionMarkCircle
+  HiOutlineMoon, HiOutlineSun, HiOutlineQuestionMarkCircle,
+  HiOutlineIdentification, HiOutlineDocumentText, HiOutlineUserGroup,
+  HiOutlineShieldCheck
 } from 'react-icons/hi'
 
-const baseMenuItems = [
+// Admin menu items
+const adminMenuItems = [
   { name: 'Dashboard', path: '/', icon: HiOutlineHome },
   { name: 'Employees', path: '/employees', icon: HiOutlineUsers },
   { name: 'Attendance', path: '/attendance', icon: HiOutlineClipboardCheck },
@@ -18,6 +21,38 @@ const baseMenuItems = [
   { name: 'Payroll', path: '/payroll', icon: HiOutlineCurrencyRupee },
   { name: 'Reports', path: '/reports', icon: HiOutlineChartBar },
   { name: 'Settings', path: '/settings', icon: HiOutlineCog },
+]
+
+// HR menu items
+const hrMenuItems = [
+  { name: 'Dashboard', path: '/hr/dashboard', icon: HiOutlineHome },
+  { name: 'Employees', path: '/hr/employees', icon: HiOutlineUsers },
+  { name: 'Attendance', path: '/hr/attendance', icon: HiOutlineClipboardCheck },
+  { name: 'Leave', path: '/hr/leaves', icon: HiOutlineCalendar, badgeKey: 'leave' },
+  { name: 'Payroll', path: '/hr/payroll', icon: HiOutlineCurrencyRupee },
+  { name: 'Departments', path: '/hr/departments', icon: HiOutlineIdentification },
+  { name: 'Reports', path: '/hr/reports', icon: HiOutlineChartBar },
+]
+
+// Manager menu items
+const managerMenuItems = [
+  { name: 'Dashboard', path: '/manager/dashboard', icon: HiOutlineHome },
+  { name: 'My Team', path: '/manager/my-team', icon: HiOutlineUserGroup },
+  { name: 'Team Attendance', path: '/manager/team-attendance', icon: HiOutlineClipboardCheck },
+  { name: 'Leave Approvals', path: '/manager/leave-approvals', icon: HiOutlineShieldCheck, badgeKey: 'leave' },
+  { name: 'My Profile', path: '/my-profile', icon: HiOutlineIdentification },
+  { name: 'My Attendance', path: '/my-attendance', icon: HiOutlineCalendar },
+  { name: 'My Leaves', path: '/my-leaves', icon: HiOutlineDocumentText },
+  { name: 'My Payslips', path: '/my-payslips', icon: HiOutlineCurrencyRupee },
+]
+
+// Employee menu items
+const employeeMenuItems = [
+  { name: 'Dashboard', path: '/my-dashboard', icon: HiOutlineHome },
+  { name: 'My Profile', path: '/my-profile', icon: HiOutlineIdentification },
+  { name: 'My Attendance', path: '/my-attendance', icon: HiOutlineClipboardCheck },
+  { name: 'My Leaves', path: '/my-leaves', icon: HiOutlineCalendar },
+  { name: 'My Payslips', path: '/my-payslips', icon: HiOutlineDocumentText },
 ]
 
 export default function Layout({ children }) {
@@ -29,24 +64,43 @@ export default function Layout({ children }) {
   const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const mainRef = useRef(null)
+
+  // Scroll to top on route change
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTo(0, 0)
+    }
+  }, [location.pathname])
 
   useEffect(() => {
     fetchNotifications()
-    fetchPendingLeaves()
+    if (user?.role !== 'employee') {
+      fetchPendingLeaves()
+    }
   }, [])
 
   const fetchPendingLeaves = async () => {
     try {
-      const { data } = await api.get('/leaves/pending-count')
+      // Manager uses team-specific pending count, admin/HR uses global
+      const endpoint = user?.role === 'manager' ? '/manager/pending-leave-count' : '/leaves/pending-count'
+      const { data } = await api.get(endpoint)
       setPendingLeaves(data?.pendingCount || 0)
     } catch (error) {
       setPendingLeaves(0)
     }
   }
 
+  const isEmployee = user?.role === 'employee'
+  const isManager = user?.role === 'manager'
+  const isHR = user?.role === 'hr'
+  const baseMenuItems = isEmployee ? employeeMenuItems : isManager ? managerMenuItems : isHR ? hrMenuItems : adminMenuItems
+
   const menuItems = baseMenuItems.map(item => ({
     ...item,
-    badge: item.name === 'Leave' && pendingLeaves > 0 ? String(pendingLeaves) : null
+    badge: (item.name === 'Leave' && !isEmployee && !isManager && !isHR && pendingLeaves > 0) ? String(pendingLeaves)
+         : (item.badgeKey === 'leave' && (isManager || isHR) && pendingLeaves > 0) ? String(pendingLeaves)
+         : null
   }))
 
   const fetchNotifications = async () => {
@@ -306,9 +360,9 @@ export default function Layout({ children }) {
                     <p className="text-xs text-gray-500">{user?.email || 'user@vanavya.com'}</p>
                   </div>
                   <div className="p-2">
-                    <Link to="/settings" className="flex items-center gap-3 p-2.5 hover:bg-gray-100 rounded-lg transition-colors">
-                      <HiOutlineCog className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-700">Settings</span>
+                    <Link to={(isEmployee || isManager) ? '/my-profile' : '/settings'} className="flex items-center gap-3 p-2.5 hover:bg-gray-100 rounded-lg transition-colors">
+                      {(isEmployee || isManager) ? <HiOutlineIdentification className="w-4 h-4 text-gray-500" /> : <HiOutlineCog className="w-4 h-4 text-gray-500" />}
+                      <span className="text-sm text-gray-700">{(isEmployee || isManager) ? 'My Profile' : 'Settings'}</span>
                     </Link>
                     <button 
                       onClick={handleLogout}
@@ -325,7 +379,7 @@ export default function Layout({ children }) {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-6 bg-gray-50">
+        <main ref={mainRef} className="flex-1 overflow-y-auto p-6 bg-gray-50">
           {children}
         </main>
       </div>

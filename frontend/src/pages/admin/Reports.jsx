@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import api from '../utils/api'
+import api from '../../utils/api'
 import { 
   HiOutlineDocumentReport, HiOutlineDownload, HiOutlineFilter,
   HiOutlineUsers, HiOutlineClipboardCheck, HiOutlineCalendar,
@@ -39,6 +39,7 @@ export default function Reports() {
 
   const fetchReport = async () => {
     setLoading(true)
+    setReportData({ summary: {}, data: [] })
     try {
       const params = new URLSearchParams({
         month: filters.month,
@@ -68,6 +69,7 @@ export default function Reports() {
   const formatCurrency = (amount) => `₹${(amount || 0).toLocaleString('en-IN')}`
 
   const exportToCSV = () => {
+    if (!reportData.data || reportData.data.length === 0) return
     // Simple CSV export
     const headers = Object.keys(reportData.data[0] || {}).join(',')
     const rows = reportData.data.map(row => Object.values(row).join(',')).join('\n')
@@ -81,7 +83,7 @@ export default function Reports() {
   }
 
   const renderSummaryCards = () => {
-    const { summary } = reportData
+    const summary = reportData.summary || {}
     switch(activeReport) {
       case 'employees':
         return (
@@ -218,7 +220,7 @@ export default function Reports() {
           </div>
         ) : null
       case 'department':
-        return (
+        return (reportData.data?.length > 0) ? (
           <div className="card mb-6">
             <h3 className="font-semibold text-gray-800 mb-4">Department-wise Employee Distribution</h3>
             <div className="grid grid-cols-2 gap-6">
@@ -243,9 +245,9 @@ export default function Reports() {
               </ResponsiveContainer>
             </div>
           </div>
-        )
+        ) : null
       case 'attrition':
-        return (
+        return (reportData.data?.length > 0) ? (
           <div className="card mb-6">
             <h3 className="font-semibold text-gray-800 mb-4">Monthly Attrition Trend - {reportData.year || filters.year}</h3>
             <ResponsiveContainer width="100%" height={250}>
@@ -259,7 +261,7 @@ export default function Reports() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-        )
+        ) : null
       default:
         return null
     }

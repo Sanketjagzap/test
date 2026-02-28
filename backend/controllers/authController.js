@@ -72,6 +72,7 @@ exports.login = async (req, res) => {
         email: user.email,
         role: user.role,
         permissions: user.permissions,
+        employeeId: user.employeeId || null,
         token: generateToken(user._id)
       });
     } else {
