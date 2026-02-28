@@ -13,6 +13,7 @@ const {
   getMyPayslips,
   getMyPayslipDetail
 } = require('../controllers/employeeSelfController');
+const { getMyRequests, createRequest, cancelRequest } = require('../controllers/requestController');
 const { protect } = require('../middleware/auth');
 
 // All routes require authentication
@@ -38,5 +39,10 @@ router.put('/leaves/:id/cancel', cancelMyLeave);
 // Payslips
 router.get('/payslips', getMyPayslips);
 router.get('/payslips/:id', getMyPayslipDetail);
+
+// Requests (WFH, Attendance Correction, Document)
+router.get('/requests', getMyRequests);
+router.post('/requests', createRequest);
+router.put('/requests/:id/cancel', cancelRequest);
 
 module.exports = router;

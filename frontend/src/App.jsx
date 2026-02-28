@@ -10,6 +10,7 @@ import Leave from './pages/admin/Leave'
 import Payroll from './pages/admin/Payroll'
 import Reports from './pages/admin/Reports'
 import Settings from './pages/admin/Settings'
+import Assets from './pages/admin/Assets'
 // Employee pages
 import EmployeeDashboard from './pages/employee/EmployeeDashboard'
 import MyProfile from './pages/employee/MyProfile'
@@ -21,6 +22,9 @@ import ManagerDashboard from './pages/manager/ManagerDashboard'
 import MyTeam from './pages/manager/MyTeam'
 import TeamAttendance from './pages/manager/TeamAttendance'
 import LeaveApprovals from './pages/manager/LeaveApprovals'
+import Approvals from './pages/manager/Approvals'
+import TeamPerformance from './pages/manager/TeamPerformance'
+import TeamReports from './pages/manager/TeamReports'
 // HR pages
 import HRDashboard from './pages/hr/HRDashboard'
 import HREmployees from './pages/hr/HREmployees'
@@ -31,8 +35,10 @@ import HRDepartments from './pages/hr/HRDepartments'
 import HRReports from './pages/hr/HRReports'
 import HRExpenses from './pages/hr/HRExpenses'
 import HRBenefits from './pages/hr/HRBenefits'
+import HRRequests from './pages/hr/HRRequests'
 // Employee expense page
 import MyExpenses from './pages/employee/MyExpenses'
+import MyRequests from './pages/employee/MyRequests'
 // Manager expense page
 import TeamExpenses from './pages/manager/TeamExpenses'
 
@@ -194,6 +200,12 @@ function App() {
           <Payroll />
         </ProtectedRoute>
       } />
+
+      <Route path="/assets" element={
+        <ProtectedRoute adminOnly>
+          <Assets />
+        </ProtectedRoute>
+      } />
       
       <Route path="/reports" element={
         <ProtectedRoute adminOnly>
@@ -235,6 +247,9 @@ function App() {
       <Route path="/hr/benefits" element={
         <HRRoute><HRBenefits /></HRRoute>
       } />
+      <Route path="/hr/requests" element={
+        <HRRoute><HRRequests /></HRRoute>
+      } />
 
       {/* Manager routes */}
       <Route path="/manager/dashboard" element={
@@ -264,6 +279,24 @@ function App() {
       <Route path="/manager/leave-approvals" element={
         <ManagerRoute>
           <LeaveApprovals />
+        </ManagerRoute>
+      } />
+
+      <Route path="/manager/approvals" element={
+        <ManagerRoute>
+          <Approvals />
+        </ManagerRoute>
+      } />
+
+      <Route path="/manager/team-performance" element={
+        <ManagerRoute>
+          <TeamPerformance />
+        </ManagerRoute>
+      } />
+
+      <Route path="/manager/team-reports" element={
+        <ManagerRoute>
+          <TeamReports />
         </ManagerRoute>
       } />
 
@@ -301,6 +334,12 @@ function App() {
       <Route path="/my-expenses" element={
         <EmployeeRoute>
           <MyExpenses />
+        </EmployeeRoute>
+      } />
+
+      <Route path="/my-requests" element={
+        <EmployeeRoute>
+          <MyRequests />
         </EmployeeRoute>
       } />
       

@@ -9,7 +9,9 @@ import {
   HiOutlineBell, HiOutlineSearch, HiOutlineUserCircle, HiOutlineChevronDown,
   HiOutlineMoon, HiOutlineSun, HiOutlineQuestionMarkCircle,
   HiOutlineIdentification, HiOutlineDocumentText, HiOutlineUserGroup,
-  HiOutlineShieldCheck, HiOutlineCash, HiOutlineReceiptTax
+  HiOutlineShieldCheck, HiOutlineCash, HiOutlineReceiptTax,
+  HiOutlineClipboardList, HiOutlineDesktopComputer,
+  HiOutlineStar, HiOutlinePresentationChartBar
 } from 'react-icons/hi'
 
 // Admin menu items
@@ -19,6 +21,7 @@ const adminMenuItems = [
   { name: 'Attendance', path: '/attendance', icon: HiOutlineClipboardCheck },
   { name: 'Leave', path: '/leave', icon: HiOutlineCalendar },
   { name: 'Payroll', path: '/payroll', icon: HiOutlineCurrencyRupee },
+  { name: 'Assets', path: '/assets', icon: HiOutlineDesktopComputer },
   { name: 'Reports', path: '/reports', icon: HiOutlineChartBar },
   { name: 'Settings', path: '/settings', icon: HiOutlineCog },
 ]
@@ -34,6 +37,7 @@ const hrMenuItems = [
   { name: 'Benefits', path: '/hr/benefits', icon: HiOutlineShieldCheck },
   { name: 'Departments', path: '/hr/departments', icon: HiOutlineIdentification },
   { name: 'Reports', path: '/hr/reports', icon: HiOutlineChartBar },
+  { name: 'Requests', path: '/hr/requests', icon: HiOutlineClipboardList },
 ]
 
 // Manager menu items
@@ -42,11 +46,15 @@ const managerMenuItems = [
   { name: 'My Team', path: '/manager/my-team', icon: HiOutlineUserGroup },
   { name: 'Team Attendance', path: '/manager/team-attendance', icon: HiOutlineClipboardCheck },
   { name: 'Leave Approvals', path: '/manager/leave-approvals', icon: HiOutlineShieldCheck, badgeKey: 'leave' },
+  { name: 'WFH/Corrections', path: '/manager/approvals', icon: HiOutlineClipboardList, badgeKey: 'requests' },
+  { name: 'Performance', path: '/manager/team-performance', icon: HiOutlineStar },
+  { name: 'Team Reports', path: '/manager/team-reports', icon: HiOutlinePresentationChartBar },
   { name: 'Team Expenses', path: '/manager/team-expenses', icon: HiOutlineReceiptTax },
   { name: 'My Profile', path: '/my-profile', icon: HiOutlineIdentification },
   { name: 'My Attendance', path: '/my-attendance', icon: HiOutlineCalendar },
   { name: 'My Leaves', path: '/my-leaves', icon: HiOutlineDocumentText },
   { name: 'My Expenses', path: '/my-expenses', icon: HiOutlineCash },
+  { name: 'My Requests', path: '/my-requests', icon: HiOutlineClipboardList },
   { name: 'My Payslips', path: '/my-payslips', icon: HiOutlineCurrencyRupee },
 ]
 
@@ -56,6 +64,7 @@ const employeeMenuItems = [
   { name: 'My Profile', path: '/my-profile', icon: HiOutlineIdentification },
   { name: 'My Attendance', path: '/my-attendance', icon: HiOutlineClipboardCheck },
   { name: 'My Leaves', path: '/my-leaves', icon: HiOutlineCalendar },
+  { name: 'My Requests', path: '/my-requests', icon: HiOutlineClipboardList },
   { name: 'My Expenses', path: '/my-expenses', icon: HiOutlineCash },
   { name: 'My Payslips', path: '/my-payslips', icon: HiOutlineDocumentText },
 ]
@@ -66,6 +75,7 @@ export default function Layout({ children }) {
   const [notifications, setNotifications] = useState([])
   const [showNotifications, setShowNotifications] = useState(false)
   const [pendingLeaves, setPendingLeaves] = useState(0)
+  const [pendingRequests, setPendingRequests] = useState(0)
   const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -83,16 +93,27 @@ export default function Layout({ children }) {
     if (user?.role !== 'employee') {
       fetchPendingLeaves()
     }
+    if (user?.role === 'manager') {
+      fetchPendingRequests()
+    }
   }, [])
 
   const fetchPendingLeaves = async () => {
     try {
-      // Manager uses team-specific pending count, admin/HR uses global
       const endpoint = user?.role === 'manager' ? '/manager/pending-leave-count' : '/leaves/pending-count'
       const { data } = await api.get(endpoint)
       setPendingLeaves(data?.pendingCount || 0)
     } catch (error) {
       setPendingLeaves(0)
+    }
+  }
+
+  const fetchPendingRequests = async () => {
+    try {
+      const { data } = await api.get('/manager/pending-request-count')
+      setPendingRequests(data?.pendingCount || 0)
+    } catch {
+      setPendingRequests(0)
     }
   }
 
@@ -105,6 +126,7 @@ export default function Layout({ children }) {
     ...item,
     badge: (item.name === 'Leave' && !isEmployee && !isManager && !isHR && pendingLeaves > 0) ? String(pendingLeaves)
          : (item.badgeKey === 'leave' && (isManager || isHR) && pendingLeaves > 0) ? String(pendingLeaves)
+         : (item.badgeKey === 'requests' && isManager && pendingRequests > 0) ? String(pendingRequests)
          : null
   }))
 

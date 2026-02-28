@@ -18,6 +18,7 @@ const employeeSelfRoutes = require('./routes/employeeSelfRoutes');
 const managerRoutes = require('./routes/managerRoutes');
 const hrRoutes = require('./routes/hrRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
+const assetRoutes = require('./routes/assetRoutes');
 
 // Load env vars
 dotenv.config({ path: path.join(__dirname, '.env') });
@@ -62,6 +63,7 @@ app.use('/api/employee-self', employeeSelfRoutes);
 app.use('/api/manager', managerRoutes);
 app.use('/api/hr', hrRoutes);
 app.use('/api/expenses', expenseRoutes);
+app.use('/api/assets', assetRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

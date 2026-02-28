@@ -22,6 +22,7 @@ const {
   deleteDepartment,
   getReport
 } = require('../controllers/hrController');
+const { getAllRequests, requestAction } = require('../controllers/requestController');
 
 // All routes require auth + HR or Admin role
 router.use(protect, authorize('admin', 'hr'));
@@ -56,6 +57,10 @@ router.route('/departments')
 router.route('/departments/:id')
   .put(updateDepartment)
   .delete(deleteDepartment);
+
+// Requests (WFH, Attendance Correction, Document)
+router.get('/requests', getAllRequests);
+router.put('/requests/:id/action', requestAction);
 
 // Reports
 router.get('/reports/:type', getReport);
