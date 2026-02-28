@@ -17,6 +17,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const employeeSelfRoutes = require('./routes/employeeSelfRoutes');
 const managerRoutes = require('./routes/managerRoutes');
 const hrRoutes = require('./routes/hrRoutes');
+const expenseRoutes = require('./routes/expenseRoutes');
 
 // Load env vars
 dotenv.config({ path: path.join(__dirname, '.env') });
@@ -35,6 +36,9 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Serve uploaded files
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Request logging in development
 if (process.env.NODE_ENV !== 'production') {
@@ -57,6 +61,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/employee-self', employeeSelfRoutes);
 app.use('/api/manager', managerRoutes);
 app.use('/api/hr', hrRoutes);
+app.use('/api/expenses', expenseRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

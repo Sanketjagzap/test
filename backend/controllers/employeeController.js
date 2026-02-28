@@ -60,13 +60,19 @@ exports.getEmployee = async (req, res) => {
 // @route   POST /api/employees
 exports.createEmployee = async (req, res) => {
   try {
-    // Auto-generate employee code
-    const lastEmployee = await Employee.findOne().sort({ createdAt: -1 });
-    let nextCode = 'EMP0001';
+    // Auto-generate employee code: VAN-YYYY-XXXX
+    const currentYear = new Date().getFullYear();
+    const yearPrefix = `VAN-${currentYear}-`;
+    const lastEmployee = await Employee.findOne({
+      employeeCode: { $regex: `^${yearPrefix}` }
+    }).sort({ employeeCode: -1 });
+
+    let nextNum = 1;
     if (lastEmployee && lastEmployee.employeeCode) {
-      const lastNum = parseInt(lastEmployee.employeeCode.replace('EMP', '')) || 0;
-      nextCode = `EMP${String(lastNum + 1).padStart(4, '0')}`;
+      const parts = lastEmployee.employeeCode.split('-');
+      nextNum = (parseInt(parts[2]) || 0) + 1;
     }
+    const nextCode = `${yearPrefix}${String(nextNum).padStart(4, '0')}`;
     
     const { password, ...employeeFields } = req.body;
     const employeeData = { ...employeeFields, employeeCode: nextCode };

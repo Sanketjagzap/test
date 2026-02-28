@@ -9,7 +9,7 @@ import {
   HiOutlineBell, HiOutlineSearch, HiOutlineUserCircle, HiOutlineChevronDown,
   HiOutlineMoon, HiOutlineSun, HiOutlineQuestionMarkCircle,
   HiOutlineIdentification, HiOutlineDocumentText, HiOutlineUserGroup,
-  HiOutlineShieldCheck
+  HiOutlineShieldCheck, HiOutlineCash, HiOutlineReceiptTax
 } from 'react-icons/hi'
 
 // Admin menu items
@@ -30,6 +30,8 @@ const hrMenuItems = [
   { name: 'Attendance', path: '/hr/attendance', icon: HiOutlineClipboardCheck },
   { name: 'Leave', path: '/hr/leaves', icon: HiOutlineCalendar, badgeKey: 'leave' },
   { name: 'Payroll', path: '/hr/payroll', icon: HiOutlineCurrencyRupee },
+  { name: 'Expenses', path: '/hr/expenses', icon: HiOutlineReceiptTax },
+  { name: 'Benefits', path: '/hr/benefits', icon: HiOutlineShieldCheck },
   { name: 'Departments', path: '/hr/departments', icon: HiOutlineIdentification },
   { name: 'Reports', path: '/hr/reports', icon: HiOutlineChartBar },
 ]
@@ -40,9 +42,11 @@ const managerMenuItems = [
   { name: 'My Team', path: '/manager/my-team', icon: HiOutlineUserGroup },
   { name: 'Team Attendance', path: '/manager/team-attendance', icon: HiOutlineClipboardCheck },
   { name: 'Leave Approvals', path: '/manager/leave-approvals', icon: HiOutlineShieldCheck, badgeKey: 'leave' },
+  { name: 'Team Expenses', path: '/manager/team-expenses', icon: HiOutlineReceiptTax },
   { name: 'My Profile', path: '/my-profile', icon: HiOutlineIdentification },
   { name: 'My Attendance', path: '/my-attendance', icon: HiOutlineCalendar },
   { name: 'My Leaves', path: '/my-leaves', icon: HiOutlineDocumentText },
+  { name: 'My Expenses', path: '/my-expenses', icon: HiOutlineCash },
   { name: 'My Payslips', path: '/my-payslips', icon: HiOutlineCurrencyRupee },
 ]
 
@@ -52,6 +56,7 @@ const employeeMenuItems = [
   { name: 'My Profile', path: '/my-profile', icon: HiOutlineIdentification },
   { name: 'My Attendance', path: '/my-attendance', icon: HiOutlineClipboardCheck },
   { name: 'My Leaves', path: '/my-leaves', icon: HiOutlineCalendar },
+  { name: 'My Expenses', path: '/my-expenses', icon: HiOutlineCash },
   { name: 'My Payslips', path: '/my-payslips', icon: HiOutlineDocumentText },
 ]
 

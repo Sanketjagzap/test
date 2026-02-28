@@ -146,21 +146,64 @@ exports.getEmployees = async (req, res) => {
 // @route   POST /api/hr/employees
 exports.addEmployee = async (req, res) => {
   try {
-    // Auto-generate employee code
-    const lastEmployee = await Employee.findOne().sort({ createdAt: -1 });
-    let nextCode = 'EMP0001';
+    // Auto-generate employee code: VAN-YYYY-XXXX
+    const currentYear = new Date().getFullYear();
+    const yearPrefix = `VAN-${currentYear}-`;
+    const lastEmployee = await Employee.findOne({
+      employeeCode: { $regex: `^${yearPrefix}` }
+    }).sort({ employeeCode: -1 });
+
+    let nextNum = 1;
     if (lastEmployee && lastEmployee.employeeCode) {
-      const lastNum = parseInt(lastEmployee.employeeCode.replace('EMP', '')) || 0;
-      nextCode = `EMP${String(lastNum + 1).padStart(4, '0')}`;
+      const parts = lastEmployee.employeeCode.split('-');
+      nextNum = (parseInt(parts[2]) || 0) + 1;
+    }
+    const nextCode = `${yearPrefix}${String(nextNum).padStart(4, '0')}`;
+
+    // Parse nested JSON fields sent as strings (when using FormData / multipart)
+    const body = { ...req.body };
+    ['address', 'permanentAddress', 'emergencyContact', 'bankDetails'].forEach(field => {
+      if (typeof body[field] === 'string') {
+        try { body[field] = JSON.parse(body[field]); } catch (e) {}
+      }
+    });
+    if (typeof body.sameAsPresent === 'string') {
+      body.sameAsPresent = body.sameAsPresent === 'true';
     }
 
-    const { password, ...employeeFields } = req.body;
-    const employeeData = { ...employeeFields, employeeCode: nextCode };
+    const { password, role, ...employeeFields } = body;
+
+    // Handle document uploads
+    let documents = [];
+    if (req.files && req.files.length > 0) {
+      documents = req.files.map(file => ({
+        name: file.originalname,
+        type: body[`docType_${file.fieldname}`] || 'other',
+        url: `/uploads/documents/${file.filename}`,
+        uploadedAt: new Date()
+      }));
+    }
+
+    const employeeData = {
+      ...employeeFields,
+      employeeCode: nextCode,
+      documents: documents.length > 0 ? documents : undefined
+    };
+
+    // Auto-calculate confirmation date from joining date + probation period
+    if (employeeData.joiningDate && employeeData.probationPeriod) {
+      const joinDate = new Date(employeeData.joiningDate);
+      joinDate.setMonth(joinDate.getMonth() + parseInt(employeeData.probationPeriod));
+      if (!employeeData.confirmationDate) {
+        employeeData.confirmationDate = joinDate;
+      }
+    }
+
     const employee = await Employee.create(employeeData);
 
     // Create user account for login
     if (password) {
-      const userRole = req.body.role || 'employee';
+      const userRole = role || 'employee';
       let permissions = {};
       switch (userRole) {
         case 'hr':
@@ -203,8 +246,55 @@ exports.addEmployee = async (req, res) => {
       });
     } catch (e) {}
 
-    const populated = await Employee.findById(employee._id).populate('department', 'name');
+    const populated = await Employee.findById(employee._id)
+      .populate('department', 'name')
+      .populate('reportingManager', 'firstName lastName');
     res.status(201).json(populated);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Upload documents to existing employee
+// @route   POST /api/hr/employees/:id/documents
+exports.uploadDocuments = async (req, res) => {
+  try {
+    const employee = await Employee.findById(req.params.id);
+    if (!employee) return res.status(404).json({ message: 'Employee not found' });
+
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ message: 'No files uploaded' });
+    }
+
+    const newDocs = req.files.map((file, i) => ({
+      name: file.originalname,
+      type: req.body[`docType_${i}`] || req.body.docType || 'other',
+      url: `/uploads/documents/${file.filename}`,
+      uploadedAt: new Date()
+    }));
+
+    employee.documents.push(...newDocs);
+    await employee.save();
+
+    res.json({ message: 'Documents uploaded', documents: employee.documents });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Delete a document from employee
+// @route   DELETE /api/hr/employees/:id/documents/:docId
+exports.deleteDocument = async (req, res) => {
+  try {
+    const employee = await Employee.findById(req.params.id);
+    if (!employee) return res.status(404).json({ message: 'Employee not found' });
+
+    employee.documents = employee.documents.filter(
+      d => d._id.toString() !== req.params.docId
+    );
+    await employee.save();
+
+    res.json({ message: 'Document deleted', documents: employee.documents });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -217,18 +307,49 @@ exports.updateEmployee = async (req, res) => {
     const employee = await Employee.findById(req.params.id);
     if (!employee) return res.status(404).json({ message: 'Employee not found' });
 
-    const { password, ...updateData } = req.body;
+    // Parse nested JSON fields sent as strings (FormData)
+    const body = { ...req.body };
+    ['address', 'permanentAddress', 'emergencyContact', 'bankDetails'].forEach(field => {
+      if (typeof body[field] === 'string') {
+        try { body[field] = JSON.parse(body[field]); } catch (e) {}
+      }
+    });
+    if (typeof body.sameAsPresent === 'string') {
+      body.sameAsPresent = body.sameAsPresent === 'true';
+    }
+
+    const { password, role, ...updateData } = body;
+
+    // Handle new document uploads during edit
+    if (req.files && req.files.length > 0) {
+      const newDocs = req.files.map(file => ({
+        name: file.originalname,
+        type: body[`docType_${file.fieldname}`] || 'other',
+        url: `/uploads/documents/${file.filename}`,
+        uploadedAt: new Date()
+      }));
+      updateData.documents = [...(employee.documents || []), ...newDocs];
+    }
+
+    // Auto-calculate confirmation date
+    if (updateData.joiningDate && updateData.probationPeriod && !updateData.confirmationDate) {
+      const joinDate = new Date(updateData.joiningDate);
+      joinDate.setMonth(joinDate.getMonth() + parseInt(updateData.probationPeriod));
+      updateData.confirmationDate = joinDate;
+    }
+
     const updated = await Employee.findByIdAndUpdate(req.params.id, updateData, { new: true })
-      .populate('department', 'name');
+      .populate('department', 'name')
+      .populate('reportingManager', 'firstName lastName');
 
     // Update user account if password or role changed
     const user = await User.findOne({ employeeId: req.params.id });
     if (user) {
       if (password) user.password = password;
-      if (req.body.role && req.body.role !== user.role) {
-        user.role = req.body.role;
+      if (role && role !== user.role) {
+        user.role = role;
         let permissions = {};
-        switch (req.body.role) {
+        switch (role) {
           case 'hr':
             permissions = {
               canViewEmployees: true, canEditEmployees: true,

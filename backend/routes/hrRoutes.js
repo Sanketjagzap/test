@@ -1,11 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const { protect, authorize } = require('../middleware/auth');
+const upload = require('../middleware/upload');
 const {
   getHRDashboard,
   getEmployees,
   addEmployee,
   updateEmployee,
+  uploadDocuments,
+  deleteDocument,
   getLeaves,
   leaveAction,
   getAttendance,
@@ -27,10 +30,11 @@ router.use(protect, authorize('admin', 'hr'));
 router.get('/dashboard', getHRDashboard);
 
 // Employee management
-router.route('/employees')
-  .get(getEmployees)
-  .post(addEmployee);
-router.put('/employees/:id', updateEmployee);
+router.get('/employees', getEmployees);
+router.post('/employees', upload.array('documents', 10), addEmployee);
+router.put('/employees/:id', upload.array('documents', 10), updateEmployee);
+router.post('/employees/:id/documents', upload.array('documents', 10), uploadDocuments);
+router.delete('/employees/:id/documents/:docId', deleteDocument);
 
 // Leave management
 router.get('/leaves', getLeaves);

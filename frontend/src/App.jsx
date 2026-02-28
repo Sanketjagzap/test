@@ -29,6 +29,12 @@ import HRLeaves from './pages/hr/HRLeaves'
 import HRPayroll from './pages/hr/HRPayroll'
 import HRDepartments from './pages/hr/HRDepartments'
 import HRReports from './pages/hr/HRReports'
+import HRExpenses from './pages/hr/HRExpenses'
+import HRBenefits from './pages/hr/HRBenefits'
+// Employee expense page
+import MyExpenses from './pages/employee/MyExpenses'
+// Manager expense page
+import TeamExpenses from './pages/manager/TeamExpenses'
 
 // Protected Route wrapper (admin/HR only)
 const ProtectedRoute = ({ children, adminOnly = false }) => {
@@ -223,6 +229,12 @@ function App() {
       <Route path="/hr/reports" element={
         <HRRoute><HRReports /></HRRoute>
       } />
+      <Route path="/hr/expenses" element={
+        <HRRoute><HRExpenses /></HRRoute>
+      } />
+      <Route path="/hr/benefits" element={
+        <HRRoute><HRBenefits /></HRRoute>
+      } />
 
       {/* Manager routes */}
       <Route path="/manager/dashboard" element={
@@ -240,6 +252,12 @@ function App() {
       <Route path="/manager/team-attendance" element={
         <ManagerRoute>
           <TeamAttendance />
+        </ManagerRoute>
+      } />
+      
+      <Route path="/manager/team-expenses" element={
+        <ManagerRoute>
+          <TeamExpenses />
         </ManagerRoute>
       } />
       
@@ -277,6 +295,12 @@ function App() {
       <Route path="/my-payslips" element={
         <EmployeeRoute>
           <MyPayslips />
+        </EmployeeRoute>
+      } />
+
+      <Route path="/my-expenses" element={
+        <EmployeeRoute>
+          <MyExpenses />
         </EmployeeRoute>
       } />
       
