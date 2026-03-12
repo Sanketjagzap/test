@@ -11,6 +11,16 @@ import Payroll from './pages/admin/Payroll'
 import Reports from './pages/admin/Reports'
 import Settings from './pages/admin/Settings'
 import Assets from './pages/admin/Assets'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AnalyticsDashboard from './pages/admin/AnalyticsDashboard'
+import AttendanceAnalyticsDashboard from './pages/admin/AttendanceAnalyticsDashboard'
+import KPIManagement from './pages/admin/KPIManagement'
+import LeaveManagement from './pages/admin/LeaveManagement'
+import OnboardingChecklist from './pages/admin/OnboardingChecklist'
+import PayrollAnalyticsDashboard from './pages/admin/PayrollAnalyticsDashboard'
+import PayrollCompliance from './pages/admin/PayrollCompliance'
+import PunchExceptionManagement from './pages/admin/PunchExceptionManagement'
+import SelfieAttendance from './pages/admin/SelfieAttendance'
 // Employee pages
 import EmployeeDashboard from './pages/employee/EmployeeDashboard'
 import MyProfile from './pages/employee/MyProfile'
@@ -36,11 +46,32 @@ import HRReports from './pages/hr/HRReports'
 import HRExpenses from './pages/hr/HRExpenses'
 import HRBenefits from './pages/hr/HRBenefits'
 import HRRequests from './pages/hr/HRRequests'
+import HROffboarding from './pages/hr/HROffboarding'
+import HRAppraisals from './pages/hr/HRAppraisals'
+import HRPromotions from './pages/hr/HRPromotions'
+import HRSkillMatrix from './pages/hr/HRSkillMatrix'
+import HRSuccessionPlanning from './pages/hr/HRSuccessionPlanning'
+import HRSalaryRevisions from './pages/hr/HRSalaryRevisions'
+import HRTraining from './pages/hr/HRTraining'
+import HROKRs from './pages/hr/HROKRs'
+import HRShifts from './pages/hr/HRShifts'
+import HRHolidays from './pages/hr/HRHolidays'
+import HRProbation from './pages/hr/HRProbation'
+import HRCompliance from './pages/hr/HRCompliance'
+import HRBankTransfers from './pages/hr/HRBankTransfers'
+import HRForm16 from './pages/hr/HRForm16'
+import HRPolicyEnforcement from './pages/hr/HRPolicyEnforcement'
 // Employee expense page
 import MyExpenses from './pages/employee/MyExpenses'
 import MyRequests from './pages/employee/MyRequests'
+import MySkills from './pages/employee/MySkills'
+import MyAppraisals from './pages/employee/MyAppraisals'
+import MyTraining from './pages/employee/MyTraining'
+import MyOKRs from './pages/employee/MyOKRs'
+import MyForm16 from './pages/employee/MyForm16'
 // Manager expense page
 import TeamExpenses from './pages/manager/TeamExpenses'
+import TeamAppraisals from './pages/manager/TeamAppraisals'
 
 // Protected Route wrapper (admin/HR only)
 const ProtectedRoute = ({ children, adminOnly = false }) => {
@@ -219,6 +250,37 @@ function App() {
         </ProtectedRoute>
       } />
 
+      <Route path="/admin/dashboard" element={
+        <ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>
+      } />
+      <Route path="/admin/analytics" element={
+        <ProtectedRoute adminOnly><AnalyticsDashboard /></ProtectedRoute>
+      } />
+      <Route path="/admin/attendance-analytics" element={
+        <ProtectedRoute adminOnly><AttendanceAnalyticsDashboard /></ProtectedRoute>
+      } />
+      <Route path="/admin/kpi" element={
+        <ProtectedRoute adminOnly><KPIManagement /></ProtectedRoute>
+      } />
+      <Route path="/admin/leave-management" element={
+        <ProtectedRoute adminOnly><LeaveManagement /></ProtectedRoute>
+      } />
+      <Route path="/admin/onboarding" element={
+        <ProtectedRoute adminOnly><OnboardingChecklist /></ProtectedRoute>
+      } />
+      <Route path="/admin/payroll-analytics" element={
+        <ProtectedRoute adminOnly><PayrollAnalyticsDashboard /></ProtectedRoute>
+      } />
+      <Route path="/admin/payroll-compliance" element={
+        <ProtectedRoute adminOnly><PayrollCompliance /></ProtectedRoute>
+      } />
+      <Route path="/admin/punch-exceptions" element={
+        <ProtectedRoute adminOnly><PunchExceptionManagement /></ProtectedRoute>
+      } />
+      <Route path="/admin/selfie-attendance" element={
+        <ProtectedRoute adminOnly><SelfieAttendance /></ProtectedRoute>
+      } />
+
       {/* HR routes */}
       <Route path="/hr/dashboard" element={
         <HRRoute><HRDashboard /></HRRoute>
@@ -249,6 +311,51 @@ function App() {
       } />
       <Route path="/hr/requests" element={
         <HRRoute><HRRequests /></HRRoute>
+      } />
+      <Route path="/hr/offboarding" element={
+        <HRRoute><HROffboarding /></HRRoute>
+      } />
+      <Route path="/hr/appraisals" element={
+        <HRRoute><HRAppraisals /></HRRoute>
+      } />
+      <Route path="/hr/promotions" element={
+        <HRRoute><HRPromotions /></HRRoute>
+      } />
+      <Route path="/hr/skills" element={
+        <HRRoute><HRSkillMatrix /></HRRoute>
+      } />
+      <Route path="/hr/succession" element={
+        <HRRoute><HRSuccessionPlanning /></HRRoute>
+      } />
+      <Route path="/hr/salary-revisions" element={
+        <HRRoute><HRSalaryRevisions /></HRRoute>
+      } />
+      <Route path="/hr/training" element={
+        <HRRoute><HRTraining /></HRRoute>
+      } />
+      <Route path="/hr/okrs" element={
+        <HRRoute><HROKRs /></HRRoute>
+      } />
+      <Route path="/hr/shifts" element={
+        <HRRoute><HRShifts /></HRRoute>
+      } />
+      <Route path="/hr/holidays" element={
+        <HRRoute><HRHolidays /></HRRoute>
+      } />
+      <Route path="/hr/probation" element={
+        <HRRoute><HRProbation /></HRRoute>
+      } />
+      <Route path="/hr/compliance" element={
+        <HRRoute><HRCompliance /></HRRoute>
+      } />
+      <Route path="/hr/bank-transfers" element={
+        <HRRoute><HRBankTransfers /></HRRoute>
+      } />
+      <Route path="/hr/form16" element={
+        <HRRoute><HRForm16 /></HRRoute>
+      } />
+      <Route path="/hr/policy-enforcement" element={
+        <HRRoute><HRPolicyEnforcement /></HRRoute>
       } />
 
       {/* Manager routes */}
@@ -300,6 +407,12 @@ function App() {
         </ManagerRoute>
       } />
 
+      <Route path="/manager/team-appraisals" element={
+        <ManagerRoute>
+          <TeamAppraisals />
+        </ManagerRoute>
+      } />
+
       {/* Employee self-service routes (shared by employee + manager) */}
       <Route path="/my-dashboard" element={
         <EmployeeRoute>
@@ -341,6 +454,28 @@ function App() {
         <EmployeeRoute>
           <MyRequests />
         </EmployeeRoute>
+      } />
+
+      <Route path="/my-skills" element={
+        <EmployeeRoute>
+          <MySkills />
+        </EmployeeRoute>
+      } />
+
+      <Route path="/my-appraisals" element={
+        <EmployeeRoute>
+          <MyAppraisals />
+        </EmployeeRoute>
+      } />
+
+      <Route path="/my-training" element={
+        <EmployeeRoute><MyTraining /></EmployeeRoute>
+      } />
+      <Route path="/my-okrs" element={
+        <EmployeeRoute><MyOKRs /></EmployeeRoute>
+      } />
+      <Route path="/my-form16" element={
+        <EmployeeRoute><MyForm16 /></EmployeeRoute>
       } />
       
       <Route path="*" element={<Navigate to="/" replace />} />

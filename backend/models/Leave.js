@@ -13,7 +13,7 @@ const leaveSchema = new mongoose.Schema({
   reason: { type: String, required: true },
   status: { 
     type: String, 
-    enum: ['pending', 'approved', 'rejected', 'cancelled'],
+    enum: ['pending', 'manager-approved', 'approved', 'rejected', 'cancelled'],
     default: 'pending' 
   },
   approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
@@ -23,7 +23,14 @@ const leaveSchema = new mongoose.Schema({
   isHalfDay: { type: Boolean, default: false },
   halfDayType: { type: String, enum: ['first-half', 'second-half'] },
   // Document attachment (medical certificate etc)
-  attachment: String
+  attachment: String,
+  // Multi-level approval tracking
+  managerApprovedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  managerApprovalDate: Date,
+  // Cancellation
+  cancellationReason: String,
+  cancellationCharge: { type: Number, default: 0 },
+  remarks: String
 }, { timestamps: true });
 
 module.exports = mongoose.model('Leave', leaveSchema);

@@ -11,17 +11,32 @@ import {
   HiOutlineIdentification, HiOutlineDocumentText, HiOutlineUserGroup,
   HiOutlineShieldCheck, HiOutlineCash, HiOutlineReceiptTax,
   HiOutlineClipboardList, HiOutlineDesktopComputer,
-  HiOutlineStar, HiOutlinePresentationChartBar
+  HiOutlineStar, HiOutlinePresentationChartBar,
+  HiOutlineAcademicCap, HiOutlineTrendingUp, HiOutlineLightBulb,
+  HiOutlineUserRemove, HiOutlineCollection,
+  HiOutlineFlag, HiOutlineClock, HiOutlineGlobe,
+  HiOutlineDatabase, HiOutlineOfficeBuilding, HiOutlineBookOpen,
+  HiOutlineScale, HiOutlineFingerPrint
 } from 'react-icons/hi'
 
 // Admin menu items
 const adminMenuItems = [
   { name: 'Dashboard', path: '/', icon: HiOutlineHome },
+  { name: 'Admin Dashboard', path: '/admin/dashboard', icon: HiOutlinePresentationChartBar },
   { name: 'Employees', path: '/employees', icon: HiOutlineUsers },
   { name: 'Attendance', path: '/attendance', icon: HiOutlineClipboardCheck },
   { name: 'Leave', path: '/leave', icon: HiOutlineCalendar },
+  { name: 'Leave Management', path: '/admin/leave-management', icon: HiOutlineClipboardList },
   { name: 'Payroll', path: '/payroll', icon: HiOutlineCurrencyRupee },
+  { name: 'Payroll Compliance', path: '/admin/payroll-compliance', icon: HiOutlineScale },
   { name: 'Assets', path: '/assets', icon: HiOutlineDesktopComputer },
+  { name: 'Analytics', path: '/admin/analytics', icon: HiOutlineChartBar },
+  { name: 'Attendance Analytics', path: '/admin/attendance-analytics', icon: HiOutlineGlobe },
+  { name: 'Payroll Analytics', path: '/admin/payroll-analytics', icon: HiOutlineDatabase },
+  { name: 'KPI Management', path: '/admin/kpi', icon: HiOutlineTrendingUp },
+  { name: 'Onboarding', path: '/admin/onboarding', icon: HiOutlineOfficeBuilding },
+  { name: 'Punch Exceptions', path: '/admin/punch-exceptions', icon: HiOutlineFingerPrint },
+  { name: 'Selfie Attendance', path: '/admin/selfie-attendance', icon: HiOutlineUserCircle },
   { name: 'Reports', path: '/reports', icon: HiOutlineChartBar },
   { name: 'Settings', path: '/settings', icon: HiOutlineCog },
 ]
@@ -35,6 +50,21 @@ const hrMenuItems = [
   { name: 'Payroll', path: '/hr/payroll', icon: HiOutlineCurrencyRupee },
   { name: 'Expenses', path: '/hr/expenses', icon: HiOutlineReceiptTax },
   { name: 'Benefits', path: '/hr/benefits', icon: HiOutlineShieldCheck },
+  { name: 'Appraisals', path: '/hr/appraisals', icon: HiOutlineStar },
+  { name: 'Promotions', path: '/hr/promotions', icon: HiOutlineTrendingUp },
+  { name: 'Skill Matrix', path: '/hr/skills', icon: HiOutlineLightBulb },
+  { name: 'Succession', path: '/hr/succession', icon: HiOutlineCollection },
+  { name: 'Salary Revisions', path: '/hr/salary-revisions', icon: HiOutlineCurrencyRupee },
+  { name: 'Training', path: '/hr/training', icon: HiOutlineAcademicCap },
+  { name: 'OKRs', path: '/hr/okrs', icon: HiOutlineFlag },
+  { name: 'Shifts', path: '/hr/shifts', icon: HiOutlineClock },
+  { name: 'Holidays', path: '/hr/holidays', icon: HiOutlineCalendar },
+  { name: 'Probation', path: '/hr/probation', icon: HiOutlineUserCircle },
+  { name: 'Compliance', path: '/hr/compliance', icon: HiOutlineScale },
+  { name: 'Bank Transfers', path: '/hr/bank-transfers', icon: HiOutlineCash },
+  { name: 'Form 16', path: '/hr/form16', icon: HiOutlineDocumentText },
+  { name: 'Policy Enforcement', path: '/hr/policy-enforcement', icon: HiOutlineShieldCheck },
+  { name: 'Offboarding', path: '/hr/offboarding', icon: HiOutlineUserRemove },
   { name: 'Departments', path: '/hr/departments', icon: HiOutlineIdentification },
   { name: 'Reports', path: '/hr/reports', icon: HiOutlineChartBar },
   { name: 'Requests', path: '/hr/requests', icon: HiOutlineClipboardList },
@@ -48,6 +78,7 @@ const managerMenuItems = [
   { name: 'Leave Approvals', path: '/manager/leave-approvals', icon: HiOutlineShieldCheck, badgeKey: 'leave' },
   { name: 'WFH/Corrections', path: '/manager/approvals', icon: HiOutlineClipboardList, badgeKey: 'requests' },
   { name: 'Performance', path: '/manager/team-performance', icon: HiOutlineStar },
+  { name: 'Team Appraisals', path: '/manager/team-appraisals', icon: HiOutlineAcademicCap },
   { name: 'Team Reports', path: '/manager/team-reports', icon: HiOutlinePresentationChartBar },
   { name: 'Team Expenses', path: '/manager/team-expenses', icon: HiOutlineReceiptTax },
   { name: 'My Profile', path: '/my-profile', icon: HiOutlineIdentification },
@@ -56,6 +87,11 @@ const managerMenuItems = [
   { name: 'My Expenses', path: '/my-expenses', icon: HiOutlineCash },
   { name: 'My Requests', path: '/my-requests', icon: HiOutlineClipboardList },
   { name: 'My Payslips', path: '/my-payslips', icon: HiOutlineCurrencyRupee },
+  { name: 'My Skills', path: '/my-skills', icon: HiOutlineLightBulb },
+  { name: 'My Appraisals', path: '/my-appraisals', icon: HiOutlineStar },
+  { name: 'My Training', path: '/my-training', icon: HiOutlineAcademicCap },
+  { name: 'My OKRs', path: '/my-okrs', icon: HiOutlineFlag },
+  { name: 'My Form 16', path: '/my-form16', icon: HiOutlineDocumentText },
 ]
 
 // Employee menu items
@@ -67,6 +103,11 @@ const employeeMenuItems = [
   { name: 'My Requests', path: '/my-requests', icon: HiOutlineClipboardList },
   { name: 'My Expenses', path: '/my-expenses', icon: HiOutlineCash },
   { name: 'My Payslips', path: '/my-payslips', icon: HiOutlineDocumentText },
+  { name: 'My Skills', path: '/my-skills', icon: HiOutlineLightBulb },
+  { name: 'My Appraisals', path: '/my-appraisals', icon: HiOutlineStar },
+  { name: 'My Training', path: '/my-training', icon: HiOutlineAcademicCap },
+  { name: 'My OKRs', path: '/my-okrs', icon: HiOutlineFlag },
+  { name: 'My Form 16', path: '/my-form16', icon: HiOutlineDocumentText },
 ]
 
 export default function Layout({ children }) {
